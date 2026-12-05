@@ -37,6 +37,16 @@ Uygulama ayaktayken `http://localhost:5080/swagger` adresinden aşağıdaki sena
 | `8690000000028` | Süzme Yoğurt 500g | +5 gün (12 adet), +5 gün (8 adet), +15 gün (30 adet) |
 | `8690000000035` | Ayran 1L | +30 gün (1 adet — eşzamanlı son ürün testi için) |
 
+## Örnek Senaryo İzi
+
+Aynı ürünün iki partisinde toplam 10 birim varken (Batch-A: SKT'si yakın, Batch-B: SKT'si uzak) aynı anda 7 birimlik iki satış isteği gelir:
+
+| Adım | Batch-A | Batch-B | Toplam | Sonuç |
+| :--- | :---: | :---: | :---: | :--- |
+| Başlangıç | 6 | 4 | 10 | - |
+| 1. İstek (7 birim) | 0 | 3 | 3 | Kabul edilir. FEFO sırasıyla Batch-A'dan 6, Batch-B'den 1 birim düşülür. |
+| 2. İstek (7 birim, eşzamanlı) | 0 | 3 | 3 | Yetersiz stok nedeniyle `409 Conflict` ile reddedilir. Bakiyeler değişmez, negatif bakiye oluşmaz. |
+
 ## Mimari ve Eşzamanlılık
 
 * **FefoStock.Core:** Dış bağımlılığı olmayan saf domain katmanıdır.
