@@ -1,26 +1,26 @@
-﻿# FEFO Stock Core
+# FEFO Stock Core
 
-Son kullanma tarihi (SKT) bulunan Ã¼rÃ¼nlerin stok takibini ve satÄ±ÅŸ dÃ¼ÅŸÃ¼mlerini **FEFO (First-Expired, First-Out)** kuralÄ±na gÃ¶re yÃ¶neten, eÅŸzamanlÄ± kasa iÅŸlemlerine dayanÄ±klÄ± arka uÃ§ (backend) servisidir. .NET 9, ASP.NET Core Web API, EF Core ve SQLite ile geliÅŸtirilmiÅŸtir.
+Son kullanma tarihi (SKT) bulunan ürünlerin stok takibini ve satış düşümlerini **FEFO (First-Expired, First-Out)** kuralına göre yöneten, eşzamanlı kasa işlemlerine dayanıklı arka uç (backend) servisidir. .NET 9, ASP.NET Core Web API, EF Core ve SQLite ile geliştirilmiştir.
 
-## Bu Proje Nedir ve Ne Ä°ÅŸe Yarar?
+## Bu Proje Nedir ve Ne İşe Yarar?
 
-Market, eczane ve soÄŸuk zincir daÄŸÄ±tÄ±mÄ± gibi raf Ã¶mrÃ¼ kritik iÅŸletmelerde aynÄ± barkoda sahip bir Ã¼rÃ¼n depoda farklÄ± son kullanma tarihlerine sahip birden fazla parti (lot) halinde bulunur. ÃœrÃ¼nÃ¼ yalnÄ±zca toplam adet Ã¼zerinden takip eden yapÄ±lar Ã¼Ã§ temel soruna yol aÃ§ar:
+Market, eczane ve soğuk zincir dağıtımı gibi raf ömrü kritik işletmelerde aynı barkoda sahip bir ürün depoda farklı son kullanma tarihlerine sahip birden fazla parti (lot) halinde bulunur. Ürünü yalnızca toplam adet üzerinden takip eden yapılar üç temel soruna yol açar:
 
-1. **MiadÄ± YaklaÅŸan ÃœrÃ¼nlerin Rafta KalmasÄ±:** Raf Ã¶mrÃ¼ kÄ±sa olan parti dururken yeni tarihli partiden Ã§Ä±kÄ±ÅŸ yapÄ±lmasÄ± fire ve maliyet kaybÄ± doÄŸurur.
-2. **SÃ¼resi GeÃ§miÅŸ ÃœrÃ¼n SatÄ±ÅŸÄ±:** Son kullanma tarihi dolmuÅŸ partilerin satÄ±ÅŸa aÃ§Ä±k gÃ¶rÃ¼nmesi mevzuata aykÄ±rÄ±dÄ±r ve tÃ¼ketici saÄŸlÄ±ÄŸÄ±nÄ± riske atar.
-3. **EÅŸzamanlÄ± Kasa Ã‡akÄ±ÅŸmasÄ± (Race Condition):** Ä°ki kasanÄ±n raftaki son 1 adet Ã¼rÃ¼nÃ¼ aynÄ± anda satmasÄ± stoÄŸun eksiye dÃ¼ÅŸmesine yol aÃ§ar.
+1. **Miadı Yaklaşan Ürünlerin Rafta Kalması:** Raf ömrü kısa olan parti dururken yeni tarihli partiden çıkış yapılması fire ve maliyet kaybı doğurur.
+2. **Süresi Geçmiş Ürün Satışı:** Son kullanma tarihi dolmuş partilerin satışa açık görünmesi mevzuata aykırıdır ve tüketici sağlığını riske atar.
+3. **Eşzamanlı Kasa Çakışması (Race Condition):** İki kasanın raftaki son 1 adet ürünü aynı anda satması stoğun eksiye düşmesine yol açar.
 
-**FEFO Stock Core**, bu Ã¼Ã§ problemi domain ve veritabanÄ± katmanÄ±nda Ã§Ã¶zen Ã§ekirdek stok motorunu ve REST API uÃ§ noktalarÄ±nÄ± sunar.
-## FEFO Nedir? FIFO'dan FarkÄ± Nedir?
+**FEFO Stock Core**, bu üç problemi domain ve veritabanı katmanında çözen çekirdek stok motorunu ve REST API uç noktalarını sunar.
+## FEFO Nedir? FIFO'dan Farkı Nedir?
 
-* **FIFO (First-In, First-Out â€” Ä°lk Giren Ä°lk Ã‡Ä±kar):** ÃœrÃ¼nÃ¼n depoya giriÅŸ tarihine bakar. Depoya pazartesi giren Ã¼rÃ¼n, Ã§arÅŸamba giren Ã¼rÃ¼nden Ã¶nce Ã§Ä±kar.
-* **FEFO (First-Expired, First-Out â€” MiadÄ± Ä°lk Dolan Ä°lk Ã‡Ä±kar):** Depoya giriÅŸ sÄ±rasÄ±na deÄŸil, doÄŸrudan **son kullanma tarihine (SKT)** bakar. Depoya bugÃ¼n giren ama SKT'si 2 gÃ¼n sonra dolacak parti, geÃ§en hafta girmiÅŸ ama SKT'si 15 gÃ¼n sonra dolacak partiden Ã¶nce dÃ¼ÅŸÃ¼lÃ¼r.
+* **FIFO (First-In, First-Out — İlk Giren İlk Çıkar):** Ürünün depoya giriş tarihine bakar. Depoya pazartesi giren ürün, çarşamba giren üründen önce çıkar.
+* **FEFO (First-Expired, First-Out — Miadı İlk Dolan İlk Çıkar):** Depoya giriş sırasına değil, doğrudan **son kullanma tarihine (SKT)** bakar. Depoya bugün giren ama SKT'si 2 gün sonra dolacak parti, geçen hafta girmiş ama SKT'si 15 gün sonra dolacak partiden önce düşülür.
 
-Bu servis satÄ±ÅŸ anÄ±nda SKT'si geÃ§miÅŸ partileri otomatik eler (SKT gÃ¼nÃ¼ dahil satÄ±labilir kabul eder), geÃ§erli partileri en yakÄ±n SKT'den baÅŸlayarak sÄ±ralar ve stok yetersizse hiÃ§bir partide deÄŸiÅŸiklik yapmadan reddeder.
+Bu servis satış anında SKT'si geçmiş partileri otomatik eler (SKT günü dahil satılabilir kabul eder), geçerli partileri en yakın SKT'den başlayarak sıralar ve stok yetersizse hiçbir partide değişiklik yapmadan reddeder.
 
-## Kurulum ve Ã‡alÄ±ÅŸtÄ±rma
+## Kurulum ve Çalıştırma
 
-Ä°lk Ã§alÄ±ÅŸtÄ±rmada `fefo.db` SQLite dosyasÄ± otomatik oluÅŸturulur ve Ã¶rnek Ã¼rÃ¼n/parti verileri yÃ¼klenir:
+İlk çalıştırmada `fefo.db` SQLite dosyası otomatik oluşturulur ve örnek ürün/parti verileri yüklenir:
 
 ``bash
 dotnet run --project src/FefoStock.Api --urls http://localhost:5080
@@ -29,26 +29,26 @@ dotnet test
 
 ## Swagger Demo Senaryosu
 
-Uygulama ayaktayken `http://localhost:5080/swagger` adresinden aÅŸaÄŸÄ±daki senaryolarÄ± deneyebilirsin:
+Uygulama ayaktayken `http://localhost:5080/swagger` adresinden aşağıdaki senaryoları deneyebilirsin:
 
-| Barkod | ÃœrÃ¼n | BaÅŸlangÄ±Ã§ Partileri (SKT, Adet) |
+| Barkod | Ürün | Başlangıç Partileri (SKT, Adet) |
 | :--- | :--- | :--- |
-| `8690000000011` | GÃ¼nlÃ¼k SÃ¼t 1L | -3 gÃ¼n (10 adet â€” sÃ¼resi geÃ§miÅŸ), +2 gÃ¼n (5 adet), +7 gÃ¼n (20 adet) |
-| `8690000000028` | SÃ¼zme YoÄŸurt 500g | +5 gÃ¼n (12 adet), +5 gÃ¼n (8 adet), +15 gÃ¼n (30 adet) |
-| `8690000000035` | Ayran 1L | +30 gÃ¼n (1 adet â€” eÅŸzamanlÄ± son Ã¼rÃ¼n testi iÃ§in) |
+| `8690000000011` | Günlük Süt 1L | -3 gün (10 adet — süresi geçmiş), +2 gün (5 adet), +7 gün (20 adet) |
+| `8690000000028` | Süzme Yoğurt 500g | +5 gün (12 adet), +5 gün (8 adet), +15 gün (30 adet) |
+| `8690000000035` | Ayran 1L | +30 gün (1 adet — eşzamanlı son ürün testi için) |
 
-## Ã–rnek Senaryo Ä°zi
+## Örnek Senaryo İzi
 
-AynÄ± Ã¼rÃ¼nÃ¼n iki partisinde toplam 10 birim varken (Batch-A: SKT'si yakÄ±n, Batch-B: SKT'si uzak) aynÄ± anda 7 birimlik iki satÄ±ÅŸ isteÄŸi gelir:
+Aynı ürünün iki partisinde toplam 10 birim varken (Batch-A: SKT'si yakın, Batch-B: SKT'si uzak) aynı anda 7 birimlik iki satış isteği gelir:
 
-| AdÄ±m | Batch-A | Batch-B | Toplam | SonuÃ§ |
+| Adım | Batch-A | Batch-B | Toplam | Sonuç |
 | :--- | :---: | :---: | :---: | :--- |
-| BaÅŸlangÄ±Ã§ | 6 | 4 | 10 | - |
-| 1. Ä°stek (7 birim) | 0 | 3 | 3 | Kabul edilir. FEFO sÄ±rasÄ±yla Batch-A'dan 6, Batch-B'den 1 birim dÃ¼ÅŸÃ¼lÃ¼r. |
-| 2. Ä°stek (7 birim, eÅŸzamanlÄ±) | 0 | 3 | 3 | Yetersiz stok nedeniyle `409 Conflict` ile reddedilir. Bakiyeler deÄŸiÅŸmez, negatif bakiye oluÅŸmaz. |
+| Başlangıç | 6 | 4 | 10 | - |
+| 1. İstek (7 birim) | 0 | 3 | 3 | Kabul edilir. FEFO sırasıyla Batch-A'dan 6, Batch-B'den 1 birim düşülür. |
+| 2. İstek (7 birim, eşzamanlı) | 0 | 3 | 3 | Yetersiz stok nedeniyle `409 Conflict` ile reddedilir. Bakiyeler değişmez, negatif bakiye oluşmaz. |
 
-## Mimari ve EÅŸzamanlÄ±lÄ±k
+## Mimari ve Eşzamanlılık
 
-* **FefoStock.Core:** DÄ±ÅŸ baÄŸÄ±mlÄ±lÄ±ÄŸÄ± olmayan saf domain katmanÄ±dÄ±r.
-* **FefoStock.Api:** EF Core ve Web API katmanÄ±dÄ±r. Parti dÃ¼ÅŸÃ¼mleri ve `Sale` kaydÄ± tek transaction iÃ§inde tamamlanÄ±r; `IExceptionHandler` hatalarÄ± stack trace sÄ±zdÄ±rmadan `ProblemDetails` formatÄ±nda dÃ¶ner.
-* **Concurrency:** `ProductBatch.Version` alanÄ± EF Core `ConcurrencyToken` olarak tanÄ±mlÄ±dÄ±r ve veritabanÄ±nda `Quantity >= 0` `CHECK` kÄ±sÄ±tÄ± bulunur. Son 1 Ã¼rÃ¼ne iki kasa aynÄ± anda istek attÄ±ÄŸÄ±nda (`Task.WhenAll`) biri `200 OK`, diÄŸeri `DbUpdateConcurrencyException` ile `409 Conflict` alÄ±r.
+* **FefoStock.Core:** Dış bağımlılığı olmayan saf domain katmanıdır.
+* **FefoStock.Api:** EF Core ve Web API katmanıdır. Parti düşümleri ve `Sale` kaydı tek transaction içinde tamamlanır; `IExceptionHandler` hataları stack trace sızdırmadan `ProblemDetails` formatında döner.
+* **Concurrency:** `ProductBatch.Version` alanı EF Core `ConcurrencyToken` olarak tanımlıdır ve veritabanında `Quantity >= 0` `CHECK` kısıtı bulunur. Son 1 ürüne iki kasa aynı anda istek attığında (`Task.WhenAll`) biri `200 OK`, diğeri `DbUpdateConcurrencyException` ile `409 Conflict` alır.
